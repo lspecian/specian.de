@@ -109,3 +109,15 @@ pre code { background: none; padding: 0; font-size: inherit; }
 /* giallo (Zola syntax highlighting) */
 .giallo-l { display: inline-block; min-height: 1lh; width: 100%; }
 .giallo-ln { display: inline-block; user-select: none; margin-right: .4em; padding: .4em; min-width: 3ch; text-align: right; opacity: .8; }
+
+/* wide screens: scale the type up, and let figures break out of the text column */
+@media (min-width: 1600px) { html { font-size: 112.5%; } }
+@media (min-width: 2200px) { html { font-size: 125%; } }
+@media (min-width: 3000px) { html { font-size: 150%; } }
+@media (min-width: 1100px) {
+  .post p:has(> img:only-child) {
+    width: min(60rem, calc(100vw - 4rem));
+    position: relative; left: 50%; transform: translateX(-50%);
+  }
+  .post p:has(> img:only-child) img { display: block; width: 100%; }
+}
