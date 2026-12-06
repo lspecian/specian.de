@@ -85,8 +85,9 @@ local loop that reproduces the scorer's conditions:
 - **Sandboxes** ran on my Mac, one container per task, with per-task Python environments. In a shared stock
   environment only 52 of 129 reference fixes pass their own tests; with per-task environments, 115 do.
 - **The model** ran on rented GPUs, mostly on [vast.ai](https://vast.ai): an L40S for the first experiments, RTX 6000
-  Ada for data generation, H100s for evaluation, H200s for LoRA training. A couple of training runs went to
-  [Nebius](https://nebius.com). vLLM was built the same way as the scorer's.
+  Ada for data generation, H100s for evaluation, H200s for LoRA training. Later evaluation sessions ran on
+  [Nebius](https://nebius.com) H100/H200 VMs. Each session script installs the scorer's vLLM build and the model,
+  tunnels the server back over SSH, runs the arms and destroys the machine.
 - **A pacing proxy** sat between the agent and vLLM and slowed responses down to the scorer's measured speed: 35
   tokens a second decode, 1,400 a second uncached prefill, charging only the tokens the server reports as uncached.
   A rented H100 is much faster than 4 L4s, so without the proxy every result would have been optimistic.
@@ -109,7 +110,8 @@ costs worth knowing:
   thermal throttle). They were only 3% of the money because I tore them down fast.
 - Know your real concurrency: one H100 held 35 tokens a second per stream for only about 8–9 parallel streams.
   Past that, results quietly come from a slower agent than the one you think you're testing.
-- Script everything: `up`, `fetch results`, `down`. The cheapest GPU-hour is the one you remembered to stop.
+- Script everything: `up`, `run`, `down`, with a hard deadline that deletes the machine no matter what. I learned
+  that one the expensive way: a hung SSH setup plus my laptop going to sleep left an idle H100 billing for six hours.
 - Keep a ledger linking each rental to the decision it changed. Mine showed that the very first $16 rental found the
   bugs that moved the score most (a vLLM parser deadlock, malformed tool calls, the thinking budget).
 

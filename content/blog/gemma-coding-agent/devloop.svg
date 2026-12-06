@@ -56,8 +56,8 @@
   <rect class="box" x="400" y="40" width="390" height="100" rx="8"/>
   <text class="t" x="416" y="68">Rented GPU (vast.ai, Nebius)</text>
   <text class="s" x="416" y="90">vLLM built like the scorer's, Gemma 4 31B w4a16</text>
-  <text class="s" x="416" y="108">H100 for evals, H200 for LoRA training</text>
-  <text class="s" x="416" y="126">scripted up / fetch / down, spend ledger</text>
+  <text class="s" x="416" y="108">H100/H200 for evals, H200 for LoRA training</text>
+  <text class="s" x="416" y="126">scripted up / run / down, hard deadline, ledger</text>
 
   <!-- strong model -->
   <rect class="box" x="400" y="164" width="390" height="80" rx="8"/>
