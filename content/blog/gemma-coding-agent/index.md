@@ -16,8 +16,8 @@ fixes real GitHub issues using Gemma 4 31B, quantized to 4 bits and running offl
 task counts as solved only if the hidden tests pass on the agent's patch.
 
 I joined to learn how agent harnesses really work, end to end: serving, tools, budgets, fine-tuning, evaluation. This
-post is what I learned. The final result, for context: 0.15 on the private leaderboard, around the level most serious
-entries reached. The agent, the evaluation tools and a paper with every number are
+post is what I learned. The final result, for context: 0.15 on the private leaderboard (about 2,000th of 7,100; the
+best honest entries reached 0.20–0.22). The agent, the evaluation tools and a paper with every number are
 [open source](https://github.com/lspecian/gemma4-moving-failures).
 
 <!-- more -->
@@ -63,10 +63,10 @@ references, imports, which tests exercise what, co-change from git history, full
 (calls, reads, edits, checks).
 
 **A flow engine instead of a clock.** The model has no clock and no memory beyond its context. So every script call goes
-through a small state machine that appends a footer to the result:
+through a small state machine that appends a footer to the result (simplified):
 
 ```
-BUDGET: call 11 of 28 | 1m56s of 8m used | edit now
+BUDGET: call 13/~24 | 3m05s/7m40s | edit now
 NEXT: edit your best candidate now: edit.py target=fastapi/dependencies/models.py start=105 end=118 new=<...>
 ```
 
@@ -77,6 +77,10 @@ NEXT: edit your best candidate now: edit.py target=fastapi/dependencies/models.p
 
 This is the pattern I'd reuse anywhere: when the model is small, move policy out of the prompt and into the tools.
 
+An honest footnote: in the end this narrow interface tied a much simpler public stock-tools agent (34 vs 34 of 99
+unseen tasks). So my final leaderboard entries used that agent with small budget changes, and the flow-engine agent is
+the one the paper studies. The interface guarded Gemma against its own failure modes; it didn't make it smarter.
+
 ## 3. Development infrastructure: renting GPUs without burning money
 
 Kaggle gives you one scored run a day, and each takes about 12 hours. You can't develop against that, so I built a
@@ -85,8 +89,8 @@ local loop that reproduces the scorer's conditions:
 - **Sandboxes** ran on my Mac, one container per task, with per-task Python environments. In a shared stock
   environment only 52 of 129 reference fixes pass their own tests; with per-task environments, 115 do.
 - **The model** ran on rented GPUs, mostly on [vast.ai](https://vast.ai): an L40S for the first experiments, RTX 6000
-  Ada for data generation, H100s for evaluation, H200s for LoRA training. Later evaluation sessions ran on
-  [Nebius](https://nebius.com) H100/H200 VMs. Each session script installs the scorer's vLLM build and the model,
+  Ada for early evaluations and data generation, H100s and A100s for real-speed evaluation, H200s for LoRA training.
+  In October most evaluation sessions ran on [Nebius](https://nebius.com) H200 spot VMs. Each session script installs the scorer's vLLM build and the model,
   tunnels the server back over SSH, runs the arms and destroys the machine.
 - **A pacing proxy** sat between the agent and vLLM and slowed responses down to the scorer's measured speed: 35
   tokens a second decode, 1,400 a second uncached prefill, charging only the tokens the server reports as uncached.
@@ -96,20 +100,21 @@ local loop that reproduces the scorer's conditions:
 
 ![Local development setup: sandboxes, ADK harness and pacing proxy on the laptop; rented GPUs, a strong model API and a replay server behind it](devloop.svg)
 
-**What it cost.** About $260 over three months: ~$222 on vast.ai, ~$20 on Nebius, ~$18 on DeepSeek's API. Some unit
+**What it cost.** About $260 in total (GPU rentals ran from late September to mid-November): ~$222 on vast.ai, ~$20 on Nebius, ~$18 on DeepSeek's API. Some unit
 costs worth knowing:
 
 | Item | Cost |
 |---|---|
-| One real-speed evaluation of 113 tasks | ~$5–6 alone; ~$3 when 2–3 arms share an H100 |
+| One real-speed evaluation of 113 tasks | ~$5–6 alone; ~$3–4 per arm when two arms share an H100 |
 | One LoRA run on an H200 (10M tokens, 2.9 h) | ~$16.50 |
-| 1,000 agent rollouts at full GPU speed | ~$15 |
+| 1,000 agent rollouts at full GPU speed | ~$15 (plus 17–20 h of laptop time for the sandboxes) |
 
 **What I learned about rented GPUs:**
-- Budget for failures: 11 of 37 vast.ai rentals never ran (hosts that stopped, dead tunnels, a download hang, a
-  thermal throttle). They were only 3% of the money because I tore them down fast.
-- Know your real concurrency: one H100 held 35 tokens a second per stream for only about 8–9 parallel streams.
-  Past that, results quietly come from a slower agent than the one you think you're testing.
+- Budget for failures: about a quarter of my vast.ai rentals (12 of 45) never produced a result (hosts that stopped,
+  dead tunnels, a download hang, a thermal throttle). They cost under 3% of the money because I tore them down fast.
+- Know your real concurrency: one H100 kept up with 35 tokens a second per stream at about 4 streams; at 8–9 streams
+  it fell behind in about half the calls. Past that point, results quietly come from a slower agent than the one you
+  think you're testing.
 - Script everything: `up`, `run`, `down`, with a hard deadline that deletes the machine no matter what. I learned
   that one the expensive way: a hung SSH setup plus my laptop going to sleep left an idle H100 billing for six hours.
 - Keep a ledger linking each rental to the decision it changed. Mine showed that the very first $16 rental found the
@@ -130,7 +135,7 @@ Two of them show the lesson clearly:
 One learned to edit early, the other to explore long; neither learned the judgement behind them. An adapter trained
 on the agent's own passing runs did fix call formatting (malformed calls 6.7% → 1.9%).
 
-So in this setup (small adapters, a few hundred to about a thousand training sequences, one 4-bit model) LoRA changed
+So in this setup (small adapters, a few dozen to about 1,200 training sequences, one 4-bit model) LoRA changed
 *format and behaviour* but not the *skill* of finding the right fix. That's a finding about these experiments, not a
 law: larger datasets, RL or different targets may well do better. What it did teach me is to check whether an adapter
 changes outcomes, not just behaviour, before training the next one.
@@ -179,7 +184,7 @@ The most transferable lessons were about measuring, not building.
 - **A slow host.** One pair of runs spent ten times longer in my scripts on a loaded machine. The replay server
   reproduced identical outcomes at normal speed. I now gate every run on per-call tool time.
 
-**Noise.** The same agent scored 46 of 113 twice locally with 6 tasks flipping each way. On Kaggle, identical
+**Noise.** The same agent scored 46 of 113 twice locally with 6 tasks flipping each way. On Kaggle, my identical
 submissions ranged from 7 to 14 of 58. A single A/B pair resolves only about ±10 tasks; resolving ±5 needs 3–4 repeats
 per arm. And a leaderboard that shows each team's *best* run rewards submitting often: for an agent with a true rate of
 0.13, the best of 8 submissions averages about 0.19. The final private scores re-sorted the field accordingly.
@@ -201,7 +206,7 @@ the same way: the whole system (scorer, task statements, data) deserves as much 
 5. **Measure your noise before you optimise,** and report failure modes, not only pass rates.
 6. **Check that fine-tuning changes outcomes, not just behaviour.** In my runs, small LoRA adapters fixed format and
    shifted habits but didn't solve more tasks.
-7. **Treat GPUs as cattle:** scripted up/down, a spend ledger tied to decisions, and expect a third of rentals to fail.
+7. **Treat GPUs as cattle:** scripted up/down, a spend ledger tied to decisions, and expect a quarter of rentals to fail.
 
 Was it worth it? For what I set out to do, very much. I came out knowing agent harnesses, vLLM and llama.cpp serving,
 LoRA on a 4-bit model, GPU rental with cost control, and above all how noisy agent benchmarks are.
