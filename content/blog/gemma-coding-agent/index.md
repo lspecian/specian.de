@@ -2,7 +2,7 @@
 title = "Building a coding agent around a small model"
 description = "Two months building a coding agent on Gemma 4 31B for a Kaggle competition: the architecture, renting GPUs without burning money, fine-tuning a 4-bit model, and what we observed about small models and evaluation."
 date = 2026-12-06
-draft = true
+draft = false
 
 [taxonomies]
 tags = ["ai", "agents", "llm", "vllm", "lora", "evaluation", "gpu"]
