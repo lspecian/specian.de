@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" width="820" height="400" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: none; stroke: #9aa4b2; stroke-dasharray: 6 5; }
+    .box { fill: #f3f6fa; stroke: #3b6db3; stroke-width: 1.5; }
+    .ours { fill: #eaf4ec; stroke: #2f8a4a; stroke-width: 1.5; }
+    .t { fill: #1b1f24; font-size: 15px; font-weight: 600; }
+    .s { fill: #4a5361; font-size: 12.5px; }
+    .lbl { fill: #4a5361; font-size: 12px; }
+    .ln { stroke: #5b6573; stroke-width: 1.5; fill: none; }
+    .dash { stroke-dasharray: 5 4; }
+    .ah { fill: #5b6573; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #16191d; }
+      .frame { stroke: #5d6775; }
+      .box { fill: #1f2630; stroke: #6f9be0; }
+      .ours { fill: #1d2a21; stroke: #5cbf78; }
+      .t { fill: #e6e9ed; }
+      .s, .lbl { fill: #aab3bf; }
+      .ln { stroke: #9aa4b2; }
+      .ah { fill: #9aa4b2; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="ah"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="820" height="400" rx="10"/>
+
+  <!-- laptop frame -->
+  <rect class="frame" x="14" y="14" width="300" height="372" rx="10"/>
+  <text class="lbl" x="30" y="38">Laptop (Mac)</text>
+
+  <rect class="ours" x="34" y="56" width="260" height="96" rx="8"/>
+  <text class="t" x="50" y="84">Sandboxes</text>
+  <text class="s" x="50" y="106">one container per task</text>
+  <text class="s" x="50" y="124">per-task Python environments</text>
+  <text class="s" x="50" y="142">6–8 in parallel</text>
+
+  <rect class="ours" x="34" y="170" width="260" height="78" rx="8"/>
+  <text class="t" x="50" y="198">ADK harness</text>
+  <text class="s" x="50" y="220">scorer's template, compaction</text>
+  <text class="s" x="50" y="238">and budgets</text>
+
+  <rect class="ours" x="34" y="266" width="260" height="100" rx="8"/>
+  <text class="t" x="50" y="294">Pacing proxy</text>
+  <text class="s" x="50" y="316">slows the GPU to the scorer:</text>
+  <text class="s" x="50" y="334">35 tok/s decode, 1,400 tok/s prefill</text>
+  <text class="s" x="50" y="352">logs every call and its cost</text>
+
+  <path class="ln" d="M164,152 L164,168" marker-end="url(#a)"/>
+  <path class="ln" d="M164,248 L164,264" marker-end="url(#a)"/>
+
+  <!-- rented GPU -->
+  <rect class="box" x="400" y="40" width="390" height="100" rx="8"/>
+  <text class="t" x="416" y="68">Rented GPU (vast.ai, Nebius)</text>
+  <text class="s" x="416" y="90">vLLM built like the scorer's, Gemma 4 31B w4a16</text>
+  <text class="s" x="416" y="108">H100 for evals, H200 for LoRA training</text>
+  <text class="s" x="416" y="126">scripted up / fetch / down, spend ledger</text>
+
+  <!-- strong model -->
+  <rect class="box" x="400" y="164" width="390" height="80" rx="8"/>
+  <text class="t" x="416" y="192">Strong model via API (DeepSeek V4)</text>
+  <text class="s" x="416" y="214">same harness, same pacing:</text>
+  <text class="s" x="416" y="232">where is the limit, model or budget?</text>
+
+  <!-- replay -->
+  <rect class="ours" x="400" y="268" width="390" height="98" rx="8"/>
+  <text class="t" x="416" y="296">Replay / handoff server</text>
+  <text class="s" x="416" y="318">replays recorded model responses: no GPU needed</text>
+  <text class="s" x="416" y="336">handoff: strong model explores, then Gemma</text>
+  <text class="s" x="416" y="354">continues and writes the fix</text>
+
+  <!-- proxy -> targets -->
+  <path class="ln" d="M294,300 C340,300 350,90 398,90" marker-end="url(#a)"/>
+  <text class="lbl" x="318" y="150">SSH tunnel</text>
+  <path class="ln" d="M294,310 C345,310 355,204 398,204" marker-end="url(#a)"/>
+  <path class="ln dash" d="M294,330 L398,318" marker-end="url(#a)"/>
+  <text class="lbl" x="322" y="350">or replay</text>
+</svg>

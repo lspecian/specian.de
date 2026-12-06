@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" width="820" height="380" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: none; stroke: #9aa4b2; stroke-dasharray: 6 5; }
+    .box { fill: #f3f6fa; stroke: #3b6db3; stroke-width: 1.5; }
+    .ours { fill: #eaf4ec; stroke: #2f8a4a; stroke-width: 1.5; }
+    .t { fill: #1b1f24; font-size: 15px; font-weight: 600; }
+    .s { fill: #4a5361; font-size: 12.5px; }
+    .lbl { fill: #4a5361; font-size: 12px; }
+    .ln { stroke: #5b6573; stroke-width: 1.5; fill: none; }
+    .ah { fill: #5b6573; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #16191d; }
+      .frame { stroke: #5d6775; }
+      .box { fill: #1f2630; stroke: #6f9be0; }
+      .ours { fill: #1d2a21; stroke: #5cbf78; }
+      .t { fill: #e6e9ed; }
+      .s, .lbl { fill: #aab3bf; }
+      .ln { stroke: #9aa4b2; }
+      .ah { fill: #9aa4b2; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="ah"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="820" height="380" rx="10"/>
+  <rect class="frame" x="14" y="14" width="792" height="352" rx="10"/>
+  <text class="lbl" x="30" y="38">Kaggle scorer: 4× L4 GPUs, ~120 hidden tasks, 12 h in total</text>
+
+  <!-- vLLM -->
+  <rect class="box" x="40" y="70" width="220" height="96" rx="8"/>
+  <text class="t" x="56" y="98">vLLM</text>
+  <text class="s" x="56" y="120">Gemma 4 31B, QAT w4a16</text>
+  <text class="s" x="56" y="138">tensor parallel over 4× L4</text>
+  <text class="s" x="56" y="156">~35 tok/s per stream</text>
+
+  <!-- ADK runner -->
+  <rect class="ours" x="320" y="70" width="220" height="96" rx="8"/>
+  <text class="t" x="336" y="98">ADK runner</text>
+  <text class="s" x="336" y="120">our agent.yaml + prompt</text>
+  <text class="s" x="336" y="138">32k context, compacts at ~14k</text>
+  <text class="s" x="336" y="156">(tool results dropped)</text>
+
+  <!-- Sandbox -->
+  <rect class="ours" x="320" y="230" width="220" height="110" rx="8"/>
+  <text class="t" x="336" y="258">Sandbox container</text>
+  <text class="s" x="336" y="280">repo at /workspace</text>
+  <text class="s" x="336" y="298">our skill scripts + flow engine</text>
+  <text class="s" x="336" y="316">SQLite code index + task memory</text>
+  <text class="s" x="336" y="334">(inside .git, never in the patch)</text>
+
+  <!-- Grader -->
+  <rect class="box" x="600" y="230" width="180" height="110" rx="8"/>
+  <text class="t" x="616" y="258">Grader</text>
+  <text class="s" x="616" y="280">takes git diff</text>
+  <text class="s" x="616" y="298">runs hidden tests in a</text>
+  <text class="s" x="616" y="316">fresh checkout</text>
+  <text class="s" x="616" y="334">pass = all tests pass</text>
+
+  <!-- arrows ADK <-> vLLM -->
+  <path class="ln" d="M320,100 L262,100" marker-end="url(#a)"/>
+  <text class="lbl" x="268" y="92">prompt</text>
+  <path class="ln" d="M260,136 L318,136" marker-end="url(#a)"/>
+  <text class="lbl" x="266" y="154">tool call</text>
+
+  <!-- ADK <-> sandbox -->
+  <path class="ln" d="M400,166 L400,228" marker-end="url(#a)"/>
+  <text class="lbl" x="300" y="202">run_skill_script</text>
+  <path class="ln" d="M460,228 L460,168" marker-end="url(#a)"/>
+  <text class="lbl" x="468" y="202">result + footer</text>
+
+  <!-- sandbox -> grader -->
+  <path class="ln" d="M540,285 L598,285" marker-end="url(#a)"/>
+  <text class="lbl" x="546" y="276">patch</text>
+
+  <!-- legend -->
+  <rect class="ours" x="600" y="84" width="16" height="12" rx="2"/>
+  <text class="lbl" x="624" y="95">what we control</text>
+  <rect class="box" x="600" y="108" width="16" height="12" rx="2"/>
+  <text class="lbl" x="624" y="119">fixed by the scorer</text>
+</svg>
