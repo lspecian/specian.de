@@ -10,7 +10,7 @@ tags = ["ai", "agents", "software-engineering", "testing", "claude-code"]
 [extra]
 toc = true
 +++
-Most people I talk to use AI for coding the same way: a chat, a prompt, a diff, another prompt. I did that too. These days I work differently, and I've built two products this way, so I went through the git history, the plan files, the CI logs and my own session logs to see what the workflow actually looks like in numbers.
+Most people I talk to use AI for coding the same way: a chat, a prompt, a diff, another prompt. I did that too. These days I work differently, and I've built two products this way, [Ostro](https://github.com/lspecian/ostro), a durable workflow engine, and [AnvilID](https://github.com/specianic/anvil-id), an identity server. I went through the git history, the plan files, the CI logs and my own session logs to see what the workflow actually looks like in numbers.
 
 My old self remembers this setup. In 2007 I was a specification analyst at a large bank: I wrote UML specs for COBOL-to-Java screens, a software factory built them, and up to fourteen developers' changes came back to me to review, test and deploy. What I do now has the same shape. The developers are agents.
 
@@ -81,7 +81,7 @@ Both repos are large, and lines of code say little about quality, so here are th
 
 The rough ratio: one hour of my time per 25 to 30 hours of agent work.
 
-For contrast, the same month I built SiltDB, an analytics database on DataFusion, as a plain experiment with no roadmap and no GSD. Four days, 40 commits, a working prototype. For an experiment that was the right call. Last year I had tried to build a product that way, the first AnvilID, and after two and a half months it still didn't work properly.
+For contrast, the same month I built [SiltDB](https://github.com/lspecian/siltdb), an analytics database on DataFusion, as a plain experiment with no roadmap and no GSD. Four days, 40 commits, a working prototype. For an experiment that was the right call. Last year I had tried to build a product that way, the first AnvilID, and after two and a half months it still didn't work properly.
 
 ## Where it breaks
 
