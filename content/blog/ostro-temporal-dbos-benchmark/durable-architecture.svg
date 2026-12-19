@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f3f6fa; stroke: #3b6db3; stroke-width: 1.5; }
+    .ours { fill: #eaf4ec; stroke: #2f8a4a; stroke-width: 1.5; }
+    .t { fill: #1b1f24; font-size: 15px; font-weight: 600; }
+    .s { fill: #4a5361; font-size: 12.5px; }
+    .lbl { fill: #4a5361; font-size: 12px; }
+    .ln { stroke: #5b6573; stroke-width: 1.5; fill: none; }
+    .dash { stroke-dasharray: 5 4; }
+    .ah { fill: #5b6573; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #16191d; }
+      .box { fill: #1f2630; stroke: #6f9be0; }
+      .ours { fill: #1d2a21; stroke: #5cbf78; }
+      .t { fill: #e6e9ed; }
+      .s, .lbl { fill: #aab3bf; }
+      .ln { stroke: #9aa4b2; }
+      .ah { fill: #9aa4b2; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="ah"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="860" height="330" rx="10"/>
+
+  <!-- API -->
+  <rect class="box" x="20" y="90" width="150" height="90" rx="8"/>
+  <text class="t" x="40" y="122">API layer</text>
+  <text class="s" x="40" y="144">starts a workflow,</text>
+  <text class="s" x="40" y="162">returns right away</text>
+
+  <!-- Engine -->
+  <rect class="ours" x="235" y="60" width="215" height="150" rx="8"/>
+  <text class="t" x="255" y="92">Durable execution engine</text>
+  <text class="s" x="255" y="118">history of finished steps</text>
+  <text class="s" x="255" y="138">timers and sleeps</text>
+  <text class="s" x="255" y="158">waits for signals</text>
+  <text class="s" x="255" y="186">state kept in durable storage</text>
+
+  <!-- Workers -->
+  <rect class="box" x="520" y="90" width="150" height="90" rx="8"/>
+  <text class="t" x="540" y="122">Workers</text>
+  <text class="s" x="540" y="144">run the workflow</text>
+  <text class="s" x="540" y="162">code, step by step</text>
+
+  <!-- Services -->
+  <rect class="box" x="730" y="40" width="110" height="44" rx="8"/>
+  <text class="s" x="746" y="67">Payment API</text>
+  <rect class="box" x="730" y="113" width="110" height="44" rx="8"/>
+  <text class="s" x="754" y="140">Database</text>
+  <rect class="box" x="730" y="186" width="110" height="44" rx="8"/>
+  <text class="s" x="742" y="213">Model / tools</text>
+
+  <!-- API -> engine -->
+  <path class="ln" d="M170,135 L231,135" marker-end="url(#a)"/>
+  <text class="lbl" x="178" y="126">start</text>
+  <path class="ln dash" d="M235,160 L174,160" marker-end="url(#a)"/>
+  <text class="lbl" x="178" y="178">status,</text>
+  <text class="lbl" x="178" y="193">result</text>
+
+  <!-- engine <-> workers -->
+  <path class="ln" d="M450,118 L516,118" marker-end="url(#a)"/>
+  <text class="lbl" x="458" y="110">next step</text>
+  <path class="ln" d="M520,152 L454,152" marker-end="url(#a)"/>
+  <text class="lbl" x="458" y="172">result</text>
+
+  <!-- workers -> services -->
+  <path class="ln" d="M670,120 L726,64" marker-end="url(#a)"/>
+  <path class="ln" d="M670,135 L726,135" marker-end="url(#a)"/>
+  <path class="ln" d="M670,150 L726,206" marker-end="url(#a)"/>
+
+  <!-- human approval -->
+  <path class="ln dash" d="M342,280 L342,214" marker-end="url(#a)"/>
+  <text class="lbl" x="352" y="270">signal, e.g. a human approval</text>
+
+  <!-- footer -->
+  <text class="lbl" x="520" y="270">After a crash, finished steps return their saved</text>
+  <text class="lbl" x="520" y="288">result; only unfinished ones run again, so</text>
+  <text class="lbl" x="520" y="306">service calls must be safe to retry.</text>
+</svg>
